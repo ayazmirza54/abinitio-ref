@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ab Initio Command Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --red: #ef4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .logo-area {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: white;
+    margin-bottom: 10px;
+  }
+
+  .logo-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .logo-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .search-wrap {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px 9px 36px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 12px center;
+  }
+
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--text-muted); }
+
+  .nav-section {
+    padding: 8px 0;
+  }
+
+  .nav-group-label {
+    padding: 12px 20px 6px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .nav-item:hover {
+    background: var(--surface2);
+    color: var(--text);
+    border-left-color: var(--border);
+  }
+
+  .nav-item.active {
+    background: rgba(0, 212, 255, 0.07);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .nav-item .cmd-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--surface2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+
+  .nav-item.active .cmd-tag {
+    background: rgba(0,212,255,0.1);
+    color: var(--accent);
+  }
+
+  /* ─── MAIN ─── */
+  .main {
+    padding: 48px 56px;
+    max-width: 960px;
+  }
+
+  .page-header {
+    margin-bottom: 48px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .page-header h1 {
+    font-size: 42px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffffff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .page-header p {
+    color: var(--text-dim);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 600px;
+  }
+
+  .disclaimer {
+    display: flex;
+    gap: 12px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 40px;
+    font-size: 13px;
+    color: var(--warn);
+    align-items: flex-start;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+
+  .disclaimer strong { font-weight: 700; }
+
+  /* ─── COMMAND CARD ─── */
+  .cmd-section {
+    margin-bottom: 56px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .section-heading h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .section-heading .section-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .cmd-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .cmd-card:hover {
+    border-color: rgba(0,212,255,0.3);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+
+  .cmd-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    gap: 16px;
+  }
+
+  .cmd-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cmd-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .cmd-brief {
+    font-size: 13px;
+    color: var(--text-dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cmd-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .badge-mfs { background: rgba(0,212,255,0.12); color: var(--accent); }
+  .badge-air { background: rgba(124,58,237,0.15); color: #a78bfa; }
+  .badge-build { background: rgba(16,185,129,0.12); color: var(--accent3); }
+  .badge-misc { background: rgba(245,158,11,0.12); color: var(--warn); }
+
+  .chevron {
+    color: var(--text-muted);
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+
+  .cmd-card.open .chevron { transform: rotate(90deg); }
+
+  .cmd-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .cmd-card.open .cmd-body { display: block; }
+
+  .cmd-body-inner {
+    padding-top: 16px;
+  }
+
+  .cmd-description {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .sub-heading {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    margin-top: 18px;
+  }
+
+  /* Syntax block */
+  .syntax-block {
+    background: #070b12;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #a5f3fc;
+    overflow-x: auto;
+    margin-bottom: 4px;
+    position: relative;
+  }
+
+  .syntax-block .kw { color: #818cf8; }
+  .syntax-block .opt { color: #6ee7b7; }
+  .syntax-block .arg { color: #fcd34d; }
+  .syntax-block .comment { color: var(--text-muted); }
+
+  /* Options table */
+  .options-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  .options-table th {
+    text-align: left;
+    padding: 8px 12px;
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .options-table th:first-child { border-radius: 6px 0 0 6px; }
+  .options-table th:last-child { border-radius: 0 6px 6px 0; }
+
+  .options-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .options-table tr:last-child td { border-bottom: none; }
+
+  .options-table .flag {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent3);
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .options-table .flag-desc {
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* Examples */
+  .example-block {
+    background: #070b12;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    overflow-x: auto;
+  }
+
+  .example-block .prompt { color: var(--accent2); user-select: none; }
+  .example-block .cmd-text { color: #e2e8f0; }
+  .example-block .comment-line { color: var(--text-muted); font-style: italic; }
+
+  /* Notes */
+  .note-box {
+    display: flex;
+    gap: 10px;
+    background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--accent3);
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  /* ─── COPY BTN ─── */
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 4px 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ─── TOC OVERVIEW ─── */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 48px;
+    animation: fadeUp 0.5s 0.2s ease both;
+  }
+
+  .overview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .overview-card:hover {
+    border-color: rgba(0,212,255,0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  .overview-card .oc-icon { font-size: 22px; margin-bottom: 8px; }
+  .overview-card .oc-name { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .overview-card .oc-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+
+  /* Filter pills */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+    animation: fadeUp 0.5s 0.15s ease both;
+  }
+
+  .filter-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+
+  .filter-pill:hover { color: var(--text); border-color: var(--text-muted); }
+  .filter-pill.active { background: var(--accent); border-color: var(--accent); color: #000; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Hidden by filter */
+  .cmd-section.hidden { display: none; }
+  .cmd-card.hidden { display: none; }
+
+  /* Scrollbar main */
+  .main::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ─── SIDEBAR ─── -->
+  <aside class="sidebar">
+    <div class="logo-area">
+      <div class="logo-badge"> 🏭 AB INITIO</div>
+      <div class="logo-title">Command Reference</div>
+      <div class="logo-subtitle">v3.x · GDE + Co&gt;Operating System</div>
+    </div>
+
+    <div class="search-wrap">
+      <input class="search-input" id="sideSearch" placeholder="Search commands..." autocomplete="off">
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-group-label">MFS Commands</div>
+      <div class="nav-item" data-target="sec-mfs" onclick="scrollTo('sec-mfs', this)">
+        <span>m_ls</span><span class="cmd-tag">list</span>
+      </div>
+      <div class="nav-item" data-target="sec-mfs" onclick="scrollTo('sec-mfs', this)">
+        <span>m_cp</span><span class="cmd-tag">copy</span>
+      </div>
+      <div class="nav-item" data-target="sec-mfs" onclick="scrollTo('sec-mfs', this)">
+        <span>m_mv</span><span class="cmd-tag">move</span>
+      </div>
+      <div class="nav-item" data-target="sec-mfs" onclick="scrollTo('sec-mfs', this)">
+        <span>m_rm</span><span class="cmd-tag">delete</span>
+      </div>
+      <div class="nav-item" data-target="sec-mfs" onclick="scrollTo('sec-mfs', this)">
+        <span>m_mkdir</span><span class="cmd-tag">dir</span>
+      </div>
+      <div class="nav-item" data-target="sec-mfs" onclick="scrollTo('sec-mfs', this)">
+        <span>m_cat</span><span class="cmd-tag">view</span>
+      </div>
+      <div class="nav-item" data-target="sec-mfs" onclick="scrollTo('sec-mfs', this)">
+        <span>m_stat</span><span class="cmd-tag">info</span>
+      </div>
+
+      <div class="nav-group-label">AIR Commands</div>
+      <div class="nav-item" data-target="sec-air" onclick="scrollTo('sec-air', this)">
+        <span>air ls</span><span class="cmd-tag">list</span>
+      </div>
+      <div class="nav-item" data-target="sec-air" onclick="scrollTo('sec-air', this)">
+        <span>air sandbox</span><span class="cmd-tag">sbx</span>
+      </div>
+      <div class="nav-item" data-target="sec-air" onclick="scrollTo('sec-air', this)">
+        <span>air project</span><span class="cmd-tag">proj</span>
+      </div>
+      <div class="nav-item" data-target="sec-air" onclick="scrollTo('sec-air', this)">
+        <span>air checkin</span><span class="cmd-tag">vcs</span>
+      </div>
+      <div class="nav-item" data-target="sec-air" onclick="scrollTo('sec-air', this)">
+        <span>air checkout</span><span class="cmd-tag">vcs</span>
+      </div>
+      <div class="nav-item" data-target="sec-air" onclick="scrollTo('sec-air', this)">
+        <span>air label</span><span class="cmd-tag">tag</span>
+      </div>
+
+      <div class="nav-group-label">Build & Runtime</div>
+      <div class="nav-item" data-target="sec-build" onclick="scrollTo('sec-build', this)">
+        <span>build_mfs</span><span class="cmd-tag">build</span>
+      </div>
+      <div class="nav-item" data-target="sec-build" onclick="scrollTo('sec-build', this)">
+        <span>mfs</span><span class="cmd-tag">fs</span>
+      </div>
+      <div class="nav-item" data-target="sec-build" onclick="scrollTo('sec-build', this)">
+        <span>run_graph</span><span class="cmd-tag">run</span>
+      </div>
+      <div class="nav-item" data-target="sec-build" onclick="scrollTo('sec-build', this)">
+        <span>ksh / sh</span><span class="cmd-tag">shell</span>
+      </div>
+
+      <div class="nav-group-label">EME & Admin</div>
+      <div class="nav-item" data-target="sec-eme" onclick="scrollTo('sec-eme', this)">
+        <span>eme</span><span class="cmd-tag">meta</span>
+      </div>
+      <div class="nav-item" data-target="sec-eme" onclick="scrollTo('sec-eme', this)">
+        <span>air config</span><span class="cmd-tag">cfg</span>
+      </div>
+      <div class="nav-item" data-target="sec-eme" onclick="scrollTo('sec-eme', this)">
+        <span>air object</span><span class="cmd-tag">obj</span>
+      </div>
+
+      <div class="nav-group-label">GDE Components</div>
+      <div class="nav-item" data-target="sec-components" onclick="scrollTo('sec-components', this)">
+        <span>Sort</span><span class="cmd-tag">comp</span>
+      </div>
+      <div class="nav-item" data-target="sec-components" onclick="scrollTo('sec-components', this)">
+        <span>Filter by Expr</span><span class="cmd-tag">comp</span>
+      </div>
+      <div class="nav-item" data-target="sec-components" onclick="scrollTo('sec-components', this)">
+        <span>Reformat</span><span class="cmd-tag">comp</span>
+      </div>
+      <div class="nav-item" data-target="sec-components" onclick="scrollTo('sec-components', this)">
+        <span>Dedup Sort</span><span class="cmd-tag">comp</span>
+      </div>
+      <div class="nav-item" data-target="sec-components" onclick="scrollTo('sec-components', this)">
+        <span>Normalize</span><span class="cmd-tag">comp</span>
+      </div>
+      <div class="nav-item" data-target="sec-components" onclick="scrollTo('sec-components', this)">
+        <span>Join</span><span class="cmd-tag">comp</span>
+      </div>
+
+      <div class="nav-group-label">File Types & Linux</div>
+      <div class="nav-item" data-target="sec-filetypes" onclick="scrollTo('sec-filetypes', this)">
+        <span>File Extensions</span><span class="cmd-tag">.mp</span>
+      </div>
+      <div class="nav-item" data-target="sec-linux" onclick="scrollTo('sec-linux', this)">
+        <span>Linux Access</span><span class="cmd-tag">ssh</span>
+      </div>
+
+      <div class="nav-group-label">Parallelism</div>
+      <div class="nav-item" data-target="sec-parallel" onclick="scrollTo('sec-parallel', this)">
+        <span>Partitioning</span><span class="cmd-tag">par</span>
+      </div>
+      <div class="nav-item" data-target="sec-parallel" onclick="scrollTo('sec-parallel', this)">
+        <span>Parallelism Types</span><span class="cmd-tag">par</span>
+      </div>
+
+      <div class="nav-group-label">Configuration</div>
+      <div class="nav-item" data-target="sec-rc" onclick="scrollTo('sec-rc', this)">
+        <span>.abinitiorc</span><span class="cmd-tag">cfg</span>
+      </div>
+      <div class="nav-item" data-target="sec-rc" onclick="scrollTo('sec-rc', this)">
+        <span>AB_HOME</span><span class="cmd-tag">env</span>
+      </div>
+      <div class="nav-item" data-target="sec-rc" onclick="scrollTo('sec-rc', this)">
+        <span>AB_AIR_ROOT</span><span class="cmd-tag">env</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─── -->
+  <main class="main">
+
+    <div class="page-header">
+      <h1>Ab Initio<br>Command Reference</h1>
+      <p>A comprehensive reference for Ab Initio Co&gt;Operating System commands — covering MFS file operations, AIR version control, build tools, and graph execution.</p>
+    </div>
+
+    <div class="disclaimer">
+      <span style="font-size:18px;flex-shrink:0">⚠</span>
+      <div><strong>Community Reference</strong> — This documentation is based on general Ab Initio knowledge. Some flags, syntax, or behaviors may differ across versions. Always verify against your site's official Ab Initio documentation. Edit this page to add corrections.</div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <div class="filter-pill active" onclick="filterSection('all', this)">All</div>
+      <div class="filter-pill" onclick="filterSection('mfs', this)">MFS</div>
+      <div class="filter-pill" onclick="filterSection('air', this)">AIR</div>
+      <div class="filter-pill" onclick="filterSection('build', this)">Build & Run</div>
+      <div class="filter-pill" onclick="filterSection('eme', this)">EME & Admin</div>
+      <div class="filter-pill" onclick="filterSection('components', this)">GDE Components</div>
+      <div class="filter-pill" onclick="filterSection('filetypes', this)">Files & Linux</div>
+      <div class="filter-pill" onclick="filterSection('parallel', this)">Parallelism</div>
+      <div class="filter-pill" onclick="filterSection('config', this)">.abinitiorc</div>
+    </div>
+
+    <!-- ════════════════ MFS SECTION ════════════════ -->
+    <div class="cmd-section" id="sec-mfs" data-category="mfs">
+      <div class="section-heading">
+        <div class="section-icon" style="background:rgba(0,212,255,0.1)">📁</div>
+        <div>
+          <h2>MFS — Multi-File System Commands</h2>
+          <div class="section-desc">Commands for interacting with Ab Initio's distributed MFS file system</div>
+        </div>
+      </div>
+
+      <!-- m_ls -->
+      <div class="cmd-card" id="cmd-m_ls">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">m_ls</span>
+            <span class="cmd-brief">List files and directories in MFS</span>
+          </div>
+          <span class="cmd-badge badge-mfs">MFS</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Lists files and directories within an MFS path. Similar in concept to the Unix <code style="font-family:monospace;color:var(--accent3)">ls</code> command but operates against Ab Initio's Multi-File System. Useful for verifying output data, checking partition layouts, and inspecting MFS directory contents.</div>
+
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">m_ls</span> [<span class="opt">options</span>] <span class="arg">mfs_path</span>
+            </div>
+
+            <div class="sub-heading">Common Options</div>
+            <table class="options-table">
+              <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">-l</td><td class="flag-desc">Long listing format — shows size, partition count, timestamps, and permissions</td></tr>
+                <tr><td class="flag">-r</td><td class="flag-desc">Recursive listing of directories and subdirectories</td></tr>
+                <tr><td class="flag">-t</td><td class="flag-desc">Sort by modification time, newest first</td></tr>
+                <tr><td class="flag">-s</td><td class="flag-desc">Show size of each file in MFS blocks</td></tr>
+                <tr><td class="flag">-d</td><td class="flag-desc">List directory entries themselves, not their contents</td></tr>
+                <tr><td class="flag">-p <em>n</em></td><td class="flag-desc">Filter to show a specific partition number</td></tr>
+              </tbody>
+            </table>
+
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div class="comment-line"># List contents of an MFS output directory</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">m_ls /data/output/customers</span></div>
+              <br>
+              <div class="comment-line"># Long format with sizes</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">m_ls -l /data/output/orders</span></div>
+              <br>
+              <div class="comment-line"># Recursive listing</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">m_ls -r /data/staging</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- m_cp -->
+      <div class="cmd-card" id="cmd-m_cp">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">m_cp</span>
+            <span class="cmd-brief">Copy files within or between MFS locations</span>
+          </div>
+          <span class="cmd-badge badge-mfs">MFS</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Copies MFS files or directories from a source path to a destination. Handles multi-partition data seamlessly, preserving partition structure unless repartitioning options are specified.</div>
+
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">m_cp</span> [<span class="opt">options</span>] <span class="arg">source</span> <span class="arg">destination</span>
+            </div>
+
+            <div class="sub-heading">Common Options</div>
+            <table class="options-table">
+              <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">-r</td><td class="flag-desc">Recursively copy directory trees</td></tr>
+                <tr><td class="flag">-p</td><td class="flag-desc">Preserve timestamps and metadata on copy</td></tr>
+                <tr><td class="flag">-f</td><td class="flag-desc">Force overwrite if destination already exists</td></tr>
+                <tr><td class="flag">-m <em>n</em></td><td class="flag-desc">Specify number of partitions at destination (repartition on copy)</td></tr>
+              </tbody>
+            </table>
+
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">m_cp /data/output/daily /data/archive/2024-01-15</span></div>
+              <br>
+              <div class="comment-line"># Copy with forced overwrite</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">m_cp -f /data/staging/input /data/processed/input</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- m_mv -->
+      <div class="cmd-card" id="cmd-m_mv">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">m_mv</span>
+            <span class="cmd-brief">Move or rename MFS files and directories</span>
+          </div>
+          <span class="cmd-badge badge-mfs">MFS</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Moves or renames files within the MFS. Can also be used to rename MFS objects or relocate data between directories within the same file system volume.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">m_mv</span> [<span class="opt">-f</span>] <span class="arg">source</span> <span class="arg">destination</span>
+            </div>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">m_mv /data/output/temp_file /data/output/final_file</span></div>
+              <br>
+              <div class="comment-line"># Rename a directory</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">m_mv /data/results_old /data/results_2024</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- m_rm -->
+      <div class="cmd-card" id="cmd-m_rm">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">m_rm</span>
+            <span class="cmd-brief">Remove files or directories from MFS</span>
+          </div>
+          <span class="cmd-badge badge-mfs">MFS</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Deletes files or directories from the MFS. Removes all partitions of an MFS dataset in a single operation. Use with caution — deletions are permanent unless you have a backup strategy.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">m_rm</span> [<span class="opt">-r</span>] [<span class="opt">-f</span>] <span class="arg">mfs_path</span>
+            </div>
+            <div class="sub-heading">Common Options</div>
+            <table class="options-table">
+              <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">-r</td><td class="flag-desc">Recursively remove a directory and all its contents</td></tr>
+                <tr><td class="flag">-f</td><td class="flag-desc">Force removal without prompting for confirmation</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">m_rm /data/output/stale_data</span></div>
+              <br>
+              <div><span class="prompt">$ </span><span class="cmd-text">m_rm -r -f /data/staging/old_run</span></div>
+            </div>
+            <div class="note-box">⚠ Always double-check paths before running <code style="font-family:monospace">m_rm -r -f</code> on production directories.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- m_mkdir -->
+      <div class="cmd-card" id="cmd-m_mkdir">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">m_mkdir</span>
+            <span class="cmd-brief">Create directories in MFS</span>
+          </div>
+          <span class="cmd-badge badge-mfs">MFS</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Creates one or more directories within the MFS. Analogous to Unix <code style="font-family:monospace;color:var(--accent3)">mkdir</code>. Commonly used in job scripts to ensure output directories exist before writing data.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">m_mkdir</span> [<span class="opt">-p</span>] <span class="arg">mfs_path</span>
+            </div>
+            <div class="sub-heading">Common Options</div>
+            <table class="options-table">
+              <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">-p</td><td class="flag-desc">Create parent directories as needed (no error if already exists)</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">m_mkdir /data/output/new_run</span></div>
+              <div><span class="prompt">$ </span><span class="cmd-text">m_mkdir -p /data/output/2024/01/15/results</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- m_cat -->
+      <div class="cmd-card" id="cmd-m_cat">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">m_cat</span>
+            <span class="cmd-brief">Print contents of an MFS file to stdout</span>
+          </div>
+          <span class="cmd-badge badge-mfs">MFS</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Outputs the content of an MFS file to standard output, concatenating all partitions in order. Useful for quick data inspection and piping into Unix tools like <code style="font-family:monospace;color:var(--accent3)">grep</code>, <code style="font-family:monospace;color:var(--accent3)">wc</code>, or <code style="font-family:monospace;color:var(--accent3)">head</code>.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">m_cat</span> [<span class="opt">-p <em>n</em></span>] <span class="arg">mfs_path</span>
+            </div>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">m_cat /data/output/results | head -20</span></div>
+              <br>
+              <div class="comment-line"># Count records in output</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">m_cat /data/output/results | wc -l</span></div>
+              <br>
+              <div class="comment-line"># View only partition 3</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">m_cat -p 3 /data/output/results</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- m_stat -->
+      <div class="cmd-card" id="cmd-m_stat">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">m_stat</span>
+            <span class="cmd-brief">Display metadata and statistics for MFS files</span>
+          </div>
+          <span class="cmd-badge badge-mfs">MFS</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Displays detailed statistics and metadata about an MFS file or directory — including number of partitions, total size, record count (if applicable), timestamps, and file type.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">m_stat</span> <span class="arg">mfs_path</span>
+            </div>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">m_stat /data/output/customer_records</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════ AIR SECTION ════════════════ -->
+    <div class="cmd-section" id="sec-air" data-category="air">
+      <div class="section-heading">
+        <div class="section-icon" style="background:rgba(124,58,237,0.12)">🗂</div>
+        <div>
+          <h2>AIR — Application Infrastructure Repository</h2>
+          <div class="section-desc">Version control and project management commands for Ab Initio graphs and components</div>
+        </div>
+      </div>
+
+      <!-- air ls -->
+      <div class="cmd-card" id="cmd-air_ls">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">air ls</span>
+            <span class="cmd-brief">List objects in the AIR repository</span>
+          </div>
+          <span class="cmd-badge badge-air">AIR</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Lists objects (graphs, plans, components, data formats, etc.) stored in the AIR repository at the specified path. Works within sandbox or project context depending on the current environment settings.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">air ls</span> [<span class="opt">options</span>] [<span class="arg">air_path</span>]
+            </div>
+            <div class="sub-heading">Common Options</div>
+            <table class="options-table">
+              <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">-l</td><td class="flag-desc">Long format — shows version, type, and lock status of each object</td></tr>
+                <tr><td class="flag">-r</td><td class="flag-desc">Recursive listing</td></tr>
+                <tr><td class="flag">-t <em>type</em></td><td class="flag-desc">Filter by object type (e.g., <code style="font-family:monospace">graph</code>, <code style="font-family:monospace">plan</code>, <code style="font-family:monospace">dml</code>)</td></tr>
+                <tr><td class="flag">-sandbox <em>name</em></td><td class="flag-desc">Target a specific sandbox instead of the current default</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">air ls /Projects/ETL</span></div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air ls -l -r /Projects/ETL/Graphs</span></div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air ls -t graph /Projects/Finance</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- air sandbox -->
+      <div class="cmd-card" id="cmd-air_sandbox">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">air sandbox</span>
+            <span class="cmd-brief">Manage AIR sandboxes (create, list, delete, switch)</span>
+          </div>
+          <span class="cmd-badge badge-air">AIR</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Creates, lists, destroys, or switches the active AIR sandbox. A sandbox is an isolated development environment within the AIR repository where developers can make changes without affecting the main project. Each user typically has their own sandbox.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">air sandbox</span> <span class="arg">subcommand</span> [<span class="opt">options</span>] [<span class="arg">sandbox_name</span>]
+            </div>
+            <div class="sub-heading">Subcommands</div>
+            <table class="options-table">
+              <thead><tr><th>Subcommand</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">create <em>name</em></td><td class="flag-desc">Create a new sandbox with the given name, optionally from a project or existing sandbox</td></tr>
+                <tr><td class="flag">ls</td><td class="flag-desc">List all available sandboxes in the current repository</td></tr>
+                <tr><td class="flag">destroy <em>name</em></td><td class="flag-desc">Delete a sandbox and its associated working copies</td></tr>
+                <tr><td class="flag">use <em>name</em></td><td class="flag-desc">Set the active sandbox for the current session</td></tr>
+                <tr><td class="flag">show</td><td class="flag-desc">Display details of the currently active sandbox</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">air sandbox create dev_john</span></div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air sandbox ls</span></div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air sandbox use dev_john</span></div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air sandbox destroy dev_john</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- air project -->
+      <div class="cmd-card" id="cmd-air_project">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">air project</span>
+            <span class="cmd-brief">Create and manage AIR projects</span>
+          </div>
+          <span class="cmd-badge badge-air">AIR</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Manages AIR projects — the top-level organizational unit in the repository. Projects contain graphs, plans, components, and metadata. You can create new projects, import existing ones, or modify project properties.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">air project</span> <span class="arg">subcommand</span> [<span class="opt">options</span>] [<span class="arg">project_name</span>]
+            </div>
+            <div class="sub-heading">Subcommands</div>
+            <table class="options-table">
+              <thead><tr><th>Subcommand</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">create <em>name</em></td><td class="flag-desc">Create a new project in the repository</td></tr>
+                <tr><td class="flag">ls</td><td class="flag-desc">List all projects in the repository</td></tr>
+                <tr><td class="flag">show <em>name</em></td><td class="flag-desc">Show properties and details of a specific project</td></tr>
+                <tr><td class="flag">delete <em>name</em></td><td class="flag-desc">Remove a project from the repository</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">air project create FinanceETL</span></div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air project ls</span></div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air project show FinanceETL</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- air checkin -->
+      <div class="cmd-card" id="cmd-air_checkin">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">air checkin</span>
+            <span class="cmd-brief">Check objects into the AIR repository</span>
+          </div>
+          <span class="cmd-badge badge-air">AIR</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Commits a local working copy of an object (graph, plan, DML, etc.) from your sandbox back into the AIR repository, creating a new version. Analogous to a VCS commit. Other developers can then check out and use the updated version.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">air checkin</span> [<span class="opt">-comment "<em>message</em>"</span>] <span class="arg">air_path</span>
+            </div>
+            <div class="sub-heading">Common Options</div>
+            <table class="options-table">
+              <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">-comment <em>"msg"</em></td><td class="flag-desc">Attach a version comment / commit message</td></tr>
+                <tr><td class="flag">-r</td><td class="flag-desc">Recursively check in all objects under the given path</td></tr>
+                <tr><td class="flag">-unlock</td><td class="flag-desc">Release the lock on the object after check-in</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">air checkin -comment "Fixed null handling" /Projects/ETL/Graphs/customer_load.mp</span></div>
+              <br>
+              <div class="comment-line"># Check in entire directory recursively</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air checkin -r /Projects/ETL/Graphs</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- air checkout -->
+      <div class="cmd-card" id="cmd-air_checkout">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">air checkout</span>
+            <span class="cmd-brief">Check out objects from the AIR repository for editing</span>
+          </div>
+          <span class="cmd-badge badge-air">AIR</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Retrieves a copy of a repository object into your sandbox for editing. Optionally locks the object to prevent other users from modifying it concurrently. After editing, use <code style="font-family:monospace;color:var(--accent)">air checkin</code> to commit changes.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">air checkout</span> [<span class="opt">-lock</span>] [<span class="opt">-version <em>n</em></span>] <span class="arg">air_path</span>
+            </div>
+            <div class="sub-heading">Common Options</div>
+            <table class="options-table">
+              <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">-lock</td><td class="flag-desc">Acquire an exclusive lock on the object during checkout</td></tr>
+                <tr><td class="flag">-version <em>n</em></td><td class="flag-desc">Check out a specific historical version number</td></tr>
+                <tr><td class="flag">-r</td><td class="flag-desc">Recursively check out all objects under the given path</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">air checkout /Projects/ETL/Graphs/customer_load.mp</span></div>
+              <br>
+              <div class="comment-line"># Check out and lock for exclusive editing</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air checkout -lock /Projects/ETL/Graphs/customer_load.mp</span></div>
+              <br>
+              <div class="comment-line"># Get a specific older version</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air checkout -version 5 /Projects/ETL/Graphs/customer_load.mp</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- air label -->
+      <div class="cmd-card" id="cmd-air_label">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">air label</span>
+            <span class="cmd-brief">Tag a set of repository objects with a label (release tag)</span>
+          </div>
+          <span class="cmd-badge badge-air">AIR</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Applies a named label (tag) to one or more objects in the AIR repository, capturing a point-in-time snapshot of their versions. Labels are used to mark releases, environment promotions, or other milestones. Later, you can check out objects by label name.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">air label</span> <span class="opt">-apply <em>label_name</em></span> [<span class="opt">-r</span>] <span class="arg">air_path</span>
+            </div>
+            <div class="sub-heading">Common Options</div>
+            <table class="options-table">
+              <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">-apply <em>name</em></td><td class="flag-desc">Apply the specified label to matching objects</td></tr>
+                <tr><td class="flag">-remove <em>name</em></td><td class="flag-desc">Remove a label from objects</td></tr>
+                <tr><td class="flag">-ls</td><td class="flag-desc">List all labels applied to an object</td></tr>
+                <tr><td class="flag">-r</td><td class="flag-desc">Apply label recursively to all objects under the path</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">air label -apply RELEASE_2024_Q1 -r /Projects/ETL</span></div>
+              <br>
+              <div class="comment-line"># Check out by label</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air checkout -label RELEASE_2024_Q1 /Projects/ETL/Graphs/customer_load.mp</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════ BUILD SECTION ════════════════ -->
+    <div class="cmd-section" id="sec-build" data-category="build">
+      <div class="section-heading">
+        <div class="section-icon" style="background:rgba(16,185,129,0.1)">⚙️</div>
+        <div>
+          <h2>Build &amp; Runtime Commands</h2>
+          <div class="section-desc">Commands for compiling, configuring, and executing Ab Initio graphs and plans</div>
+        </div>
+      </div>
+
+      <!-- build_mfs -->
+      <div class="cmd-card" id="cmd-build_mfs">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">build_mfs</span>
+            <span class="cmd-brief">Create and initialize an MFS file system volume</span>
+          </div>
+          <span class="cmd-badge badge-build">BUILD</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Creates and initializes a new Ab Initio Multi-File System (MFS) volume. This is typically done during environment setup or when provisioning new storage for an Ab Initio environment. The MFS is the distributed file system used by Ab Initio to store and process partitioned data.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">build_mfs</span> [<span class="opt">-n <em>num_partitions</em></span>] [<span class="opt">-dir <em>base_path</em></span>] <span class="arg">mfs_name</span>
+            </div>
+            <div class="sub-heading">Common Options</div>
+            <table class="options-table">
+              <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">-n <em>n</em></td><td class="flag-desc">Number of partitions to create for the MFS volume</td></tr>
+                <tr><td class="flag">-dir <em>path</em></td><td class="flag-desc">Base directory on the file system where MFS data will reside</td></tr>
+                <tr><td class="flag">-hosts <em>file</em></td><td class="flag-desc">Host file specifying nodes for distributed partition placement</td></tr>
+                <tr><td class="flag">-force</td><td class="flag-desc">Overwrite an existing MFS volume (destructive)</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div class="comment-line"># Create an MFS volume with 8 partitions</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">build_mfs -n 8 -dir /ab/mfs_data my_mfs</span></div>
+              <br>
+              <div class="comment-line"># Create on distributed hosts</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">build_mfs -n 16 -hosts /ab/config/hosts.txt -dir /mfs_vol production_mfs</span></div>
+            </div>
+            <div class="note-box">ℹ️ The number of partitions typically corresponds to the degree of parallelism for graph execution. Choose a value that matches your hardware (CPU cores × nodes).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- mfs (start/stop) -->
+      <div class="cmd-card" id="cmd-mfs">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">mfs</span>
+            <span class="cmd-brief">Start, stop, and manage the MFS daemon</span>
+          </div>
+          <span class="cmd-badge badge-build">BUILD</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Controls the MFS daemon process. The MFS daemon must be running for graphs to read and write MFS data. This command handles starting, stopping, restarting, and checking the status of the MFS service.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">mfs</span> <span class="arg">start | stop | restart | status</span> [<span class="arg">mfs_name</span>]
+            </div>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">mfs start my_mfs</span></div>
+              <div><span class="prompt">$ </span><span class="cmd-text">mfs status my_mfs</span></div>
+              <div><span class="prompt">$ </span><span class="cmd-text">mfs stop my_mfs</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- run_graph -->
+      <div class="cmd-card" id="cmd-run_graph">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">run_graph</span>
+            <span class="cmd-brief">Execute an Ab Initio graph from the command line</span>
+          </div>
+          <span class="cmd-badge badge-build">RUN</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Executes a compiled Ab Initio graph (.mp or .ksh wrapper) from the shell. This is the standard way to invoke Ab Initio jobs in batch scheduling and automation. Parameters, environment, and parallelism degree can all be specified.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">run_graph</span> [<span class="opt">-p <em>parallelism</em></span>] [<span class="opt">-param <em>key=value</em></span>] <span class="arg">graph_path</span>
+            </div>
+            <div class="sub-heading">Common Options</div>
+            <table class="options-table">
+              <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">-p <em>n</em></td><td class="flag-desc">Override the degree of parallelism for graph execution</td></tr>
+                <tr><td class="flag">-param <em>key=val</em></td><td class="flag-desc">Pass a named parameter to the graph (repeatable)</td></tr>
+                <tr><td class="flag">-env <em>file</em></td><td class="flag-desc">Specify a parameter file (.pset or .ksh) with environment variables</td></tr>
+                <tr><td class="flag">-trace</td><td class="flag-desc">Enable verbose trace/debug logging during execution</td></tr>
+                <tr><td class="flag">-log <em>file</em></td><td class="flag-desc">Write execution log to a specific file</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">run_graph customer_etl.ksh</span></div>
+              <br>
+              <div class="comment-line"># With parameters and parallelism override</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">run_graph -p 8 -param RUN_DATE=20240115 -param ENV=PROD customer_etl.ksh</span></div>
+              <br>
+              <div class="comment-line"># Debug run with trace</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">run_graph -trace -log /logs/run_debug.log customer_etl.ksh</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════ EME SECTION ════════════════ -->
+    <div class="cmd-section" id="sec-eme" data-category="eme">
+      <div class="section-heading">
+        <div class="section-icon" style="background:rgba(245,158,11,0.1)">🏗</div>
+        <div>
+          <h2>EME &amp; Administration</h2>
+          <div class="section-desc">Enterprise Meta&gt;Environment and environment configuration commands</div>
+        </div>
+      </div>
+
+      <!-- eme -->
+      <div class="cmd-card" id="cmd-eme">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">eme</span>
+            <span class="cmd-brief">Interact with the Enterprise Meta&gt;Environment</span>
+          </div>
+          <span class="cmd-badge badge-misc">EME</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">The <code style="font-family:monospace;color:var(--accent)">eme</code> command family provides access to Ab Initio's Enterprise Meta&gt;Environment — the centralized metadata and environment management system. Used to manage environments, promote objects between environments (Dev → QA → Prod), and manage metadata lineage.</div>
+            <div class="sub-heading">Common Subcommands</div>
+            <table class="options-table">
+              <thead><tr><th>Subcommand</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">eme ls</td><td class="flag-desc">List objects or environments in the EME</td></tr>
+                <tr><td class="flag">eme promote</td><td class="flag-desc">Promote objects from one environment to another (e.g., DEV → QA)</td></tr>
+                <tr><td class="flag">eme import</td><td class="flag-desc">Import metadata or objects from an external source into the EME</td></tr>
+                <tr><td class="flag">eme export</td><td class="flag-desc">Export objects from the EME to an external format</td></tr>
+                <tr><td class="flag">eme validate</td><td class="flag-desc">Validate integrity of EME objects or metadata</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div><span class="prompt">$ </span><span class="cmd-text">eme ls /Environments</span></div>
+              <div><span class="prompt">$ </span><span class="cmd-text">eme promote -from DEV -to QA /Projects/ETL/Graphs/customer_load.mp</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- air config -->
+      <div class="cmd-card" id="cmd-air_config">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">air config</span>
+            <span class="cmd-brief">View and set AIR and environment configuration</span>
+          </div>
+          <span class="cmd-badge badge-misc">ADMIN</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Displays or modifies configuration settings for the AIR environment, including repository connection details, default sandbox, and server settings. Useful for diagnosing environment issues and setting up new workstations.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">air config</span> [<span class="opt">show</span>] | [<span class="opt">set <em>key</em> <em>value</em></span>]
+            </div>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div class="comment-line"># Display current AIR configuration</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air config show</span></div>
+              <br>
+              <div class="comment-line"># Set the default repository server</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air config set air.server air-server.company.com:7777</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- air object -->
+      <div class="cmd-card" id="cmd-air_object">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">air object</span>
+            <span class="cmd-brief">List, remove, and inspect versioned objects in the EME</span>
+          </div>
+          <span class="cmd-badge badge-misc">EME</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Interacts with objects stored in the EME (Enterprise Meta Environment) from the Linux/shell command line. Useful for scripting object management operations without opening the GDE. Supports listing, removing, and inspecting version history.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">air object</span> <span class="arg">subcommand</span> <span class="arg">&lt;EME_path&gt;</span>
+            </div>
+            <div class="sub-heading">Subcommands</div>
+            <table class="options-table">
+              <thead><tr><th>Subcommand</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">ls <em>&lt;path&gt;</em></td><td class="flag-desc">List all objects in a particular EME directory</td></tr>
+                <tr><td class="flag">rm <em>&lt;path&gt;</em></td><td class="flag-desc">Remove an object from the EME at the given path</td></tr>
+                <tr><td class="flag">versions-verbose <em>&lt;path&gt;</em></td><td class="flag-desc">Show the full version history of an object, including timestamps and comments</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div class="comment-line"># List all objects in a directory</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air object ls /Projects/ETL/Graphs</span></div>
+              <br>
+              <div class="comment-line"># Remove an object</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air object rm /Projects/ETL/Graphs/old_graph.mp</span></div>
+              <br>
+              <div class="comment-line"># Check version history</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">air object versions-verbose /Projects/ETL/Graphs/customer_load.mp</span></div>
+            </div>
+            <div class="note-box">ℹ️ These commands require the <code style="font-family:monospace">AB_AIR_ROOT</code> environment variable to be set correctly before running.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════ GDE COMPONENTS SECTION ════════════════ -->
+    <div class="cmd-section" id="sec-components" data-category="components">
+      <div class="section-heading">
+        <div class="section-icon" style="background:rgba(168,85,247,0.1)">🧩</div>
+        <div>
+          <h2>GDE Components</h2>
+          <div class="section-desc">Built-in transform and processing components available in the Graphical Development Environment</div>
+        </div>
+      </div>
+
+      <!-- Sort -->
+      <div class="cmd-card" id="comp-sort">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">Sort</span>
+            <span class="cmd-brief">Sort records by a key in ascending or descending order</span>
+          </div>
+          <span class="cmd-badge" style="background:rgba(168,85,247,0.15);color:#c084fc;">COMPONENT</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Sorts all available records based on a specified key field and order. One of the most commonly used components — for example, sorting orders data by <code style="font-family:monospace;color:var(--accent3)">Order_date</code> to find the latest records.</div>
+            <div class="sub-heading">Key Parameters</div>
+            <table class="options-table">
+              <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">key</td><td class="flag-desc">The field on which sorting takes place</td></tr>
+                <tr><td class="flag">maxcore</td><td class="flag-desc">Amount of memory/CPU allocated to perform the sort operation</td></tr>
+                <tr><td class="flag">order</td><td class="flag-desc">Either <code style="font-family:monospace">ascending</code> or <code style="font-family:monospace">descending</code></td></tr>
+              </tbody>
+            </table>
+            <div class="note-box">ℹ️ The Sort component is a prerequisite for many other components like <strong>Dedup Sort</strong> and <strong>Join</strong>, which require pre-sorted input.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter by Expression -->
+      <div class="cmd-card" id="comp-filter">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">Filter by Expression</span>
+            <span class="cmd-brief">Filter records based on a user-defined expression</span>
+          </div>
+          <span class="cmd-badge" style="background:rgba(168,85,247,0.15);color:#c084fc;">COMPONENT</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Filters records based on a boolean expression. Records are routed to one of three output slots based on the expression result.</div>
+            <div class="sub-heading">Key Parameters</div>
+            <table class="options-table">
+              <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">expression</td><td class="flag-desc">The filter condition, e.g. <code style="font-family:monospace">gender == 'Male'</code></td></tr>
+                <tr><td class="flag">maxcore</td><td class="flag-desc">Memory/CPU allocation for the operation</td></tr>
+                <tr><td class="flag">rejection_threshold</td><td class="flag-desc">Defines on what basis records are rejected</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Output Slots</div>
+            <table class="options-table">
+              <thead><tr><th>Slot</th><th>When Used</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">output</td><td class="flag-desc">Expression evaluates to a <strong>non-zero</strong> value → record passes through</td></tr>
+                <tr><td class="flag">deselected</td><td class="flag-desc">Expression evaluates to <strong>zero</strong> → record is deselected</td></tr>
+                <tr><td class="flag">rejected</td><td class="flag-desc">Expression evaluates to <strong>NULL</strong> → record is rejected</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reformat -->
+      <div class="cmd-card" id="comp-reformat">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">Reformat</span>
+            <span class="cmd-brief">Apply user-defined transformations to modify record structure</span>
+          </div>
+          <span class="cmd-badge" style="background:rgba(168,85,247,0.15);color:#c084fc;">COMPONENT</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Modifies records based on user-defined transformation logic. The go-to component for complex transformations — when a simple expression isn't enough, Reformat lets you write full transformation functions using Ab Initio's expression language.</div>
+            <div class="sub-heading">Key Parameters</div>
+            <table class="options-table">
+              <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">transform</td><td class="flag-desc">Defines the user's logic for how to reformat/transform each record</td></tr>
+                <tr><td class="flag">select</td><td class="flag-desc">Optional condition specifying which records should be processed</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dedup Sort -->
+      <div class="cmd-card" id="comp-dedup">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">Dedup Sort</span>
+            <span class="cmd-brief">Remove duplicate records from a sorted dataset</span>
+          </div>
+          <span class="cmd-badge" style="background:rgba(168,85,247,0.15);color:#c084fc;">COMPONENT</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Removes duplicate records from the dataset simultaneously while sorting. <strong>Prerequisite:</strong> data must be pre-sorted on a key before entering this component.</div>
+            <div class="sub-heading">Key Parameters — select</div>
+            <table class="options-table">
+              <thead><tr><th>Value</th><th>Behavior</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">first</td><td class="flag-desc">Keeps the first record from each duplicate group</td></tr>
+                <tr><td class="flag">last</td><td class="flag-desc">Keeps the last record from each duplicate group</td></tr>
+                <tr><td class="flag">random</td><td class="flag-desc">Keeps a random record from each duplicate group</td></tr>
+                <tr><td class="flag">unique</td><td class="flag-desc">Keeps only records that have no duplicates at all</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Normalize -->
+      <div class="cmd-card" id="comp-normalize">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">Normalize</span>
+            <span class="cmd-brief">Expand multi-dimensional (array) records into individual records</span>
+          </div>
+          <span class="cmd-badge" style="background:rgba(168,85,247,0.15);color:#c084fc;">COMPONENT</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Transforms a single multi-dimensional (array) record into several individual flat records. Common use case: a customer record with an array of orders gets exploded into one row per order.</div>
+            <div class="sub-heading">Key Parameters</div>
+            <table class="options-table">
+              <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">max-occurrences</td><td class="flag-desc">Maximum number of output records that can be derived from a single input record</td></tr>
+                <tr><td class="flag">index</td><td class="flag-desc">Internal counter used to track the exact iteration number during expansion</td></tr>
+              </tbody>
+            </table>
+            <div class="note-box">ℹ️ After normalizing, you can pipe the output directly into Sort, Filter, or any other component.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Join -->
+      <div class="cmd-card" id="comp-join">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">Join</span>
+            <span class="cmd-brief">Combine records from multiple inputs on a common key</span>
+          </div>
+          <span class="cmd-badge" style="background:rgba(168,85,247,0.15);color:#c084fc;">COMPONENT</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Combines records from multiple input flows based on a matching key — functionally equivalent to SQL JOIN operations. Input data must be sorted on the join key before entering the component.</div>
+            <div class="sub-heading">Join Types</div>
+            <table class="options-table">
+              <thead><tr><th>Type</th><th>Behavior</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">Inner Join</td><td class="flag-desc">Returns only matching records from both inputs</td></tr>
+                <tr><td class="flag">Outer Join</td><td class="flag-desc">Returns all records from both inputs (matched and unmatched)</td></tr>
+                <tr><td class="flag">Left Join</td><td class="flag-desc">Returns all records from the left input and only matching records from the right</td></tr>
+              </tbody>
+            </table>
+            <div class="sub-heading">Key Parameters</div>
+            <table class="options-table">
+              <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">join type</td><td class="flag-desc">The join strategy (inner, outer, left)</td></tr>
+                <tr><td class="flag">sorted_input</td><td class="flag-desc">Must be set to true — inputs must be pre-sorted on the key</td></tr>
+                <tr><td class="flag">key</td><td class="flag-desc">The field(s) on which the join is performed</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════ FILE TYPES SECTION ════════════════ -->
+    <div class="cmd-section" id="sec-filetypes" data-category="filetypes">
+      <div class="section-heading">
+        <div class="section-icon" style="background:rgba(251,191,36,0.1)">📄</div>
+        <div>
+          <h2>Ab Initio File Extensions</h2>
+          <div class="section-desc">Backend file hierarchy — essential for troubleshooting and understanding the Ab Initio file system</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;font-size:14px;color:var(--text-dim);line-height:1.7;">
+        Understanding the file extensions used by Ab Initio is essential when debugging issues via the backend (Linux shell). Each file type plays a specific role in the ETL workflow.
+      </div>
+
+      <div class="cmd-card open" id="ft-all">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">File Extension Reference</span>
+            <span class="cmd-brief">All Ab Initio backend file types explained</span>
+          </div>
+          <span class="cmd-badge badge-misc">FILES</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <table class="options-table">
+              <thead><tr><th>Extension</th><th>Full Name / Purpose</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="flag">.mp</td>
+                  <td class="flag-desc"><strong>Graph / Component file.</strong> Every graph you build in the GDE and every component within it is stored as a <code style="font-family:monospace">.mp</code> file. Example: <code style="font-family:monospace">customer_load.mp</code></td>
+                </tr>
+                <tr>
+                  <td class="flag">.mpc</td>
+                  <td class="flag-desc"><strong>Custom Component file.</strong> User-created custom components and transformations are stored as <code style="font-family:monospace">.mpc</code>. Example: <code style="font-family:monospace">my_transform.mpc</code></td>
+                </tr>
+                <tr>
+                  <td class="flag">.mdc</td>
+                  <td class="flag-desc"><strong>Metadata / Dataset Configuration.</strong> Stores complete information about datasets used in the ETL workflow — schema, format, partition count. Example: <code style="font-family:monospace">customer_ds.mdc</code></td>
+                </tr>
+                <tr>
+                  <td class="flag">.dat</td>
+                  <td class="flag-desc"><strong>Raw Data file.</strong> The actual data pushed into a graph for transformation. Example: <code style="font-family:monospace">sales.dat</code></td>
+                </tr>
+                <tr>
+                  <td class="flag">.xfr</td>
+                  <td class="flag-desc"><strong>Transform Logic file.</strong> When a user writes transformation logic (e.g. for Reformat), that logic is saved in <code style="font-family:monospace">.xfr</code> format. Example: <code style="font-family:monospace">remove_dup.xfr</code></td>
+                </tr>
+                <tr>
+                  <td class="flag">.dml</td>
+                  <td class="flag-desc"><strong>Data Manipulation Language file.</strong> Describes the structure and format of an input record. Users write DML code to define field names, types, and delimiters for datasets.</td>
+                </tr>
+                <tr>
+                  <td class="flag">.ksh</td>
+                  <td class="flag-desc"><strong>KornShell script.</strong> When a graph is deployed, it generates a corresponding <code style="font-family:monospace">.ksh</code> file. Used to execute graphs from the shell or schedulers. Calling a graph's own <code style="font-family:monospace">.ksh</code> from its end script creates an infinite execution loop. Example: <code style="font-family:monospace">abc.ksh</code></td>
+                </tr>
+                <tr>
+                  <td class="flag">.dbc</td>
+                  <td class="flag-desc"><strong>Database Connection file.</strong> Stores all information required to connect to a database — name, version, source system, and login credentials. Example: <code style="font-family:monospace">prod_db.dbc</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ LINUX ACCESS SECTION ════════════════ -->
+    <div class="cmd-section" id="sec-linux" data-category="filetypes">
+      <div class="section-heading">
+        <div class="section-icon" style="background:rgba(34,197,94,0.1)">🐧</div>
+        <div>
+          <h2>Accessing Ab Initio via Linux</h2>
+          <div class="section-desc">SSH, shell scripts, cron scheduling, and monitoring commands for backend Ab Initio operations</div>
+        </div>
+      </div>
+
+      <!-- SSH -->
+      <div class="cmd-card" id="linux-ssh">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">SSH Connection</span>
+            <span class="cmd-brief">Connect to the Ab Initio server remotely via SSH</span>
+          </div>
+          <span class="cmd-badge" style="background:rgba(34,197,94,0.12);color:#4ade80;">LINUX</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">When working with Ab Initio on a remote machine, establish a Secure Shell (SSH) connection. SSH keys are recommended to avoid entering credentials on every login.</div>
+            <div class="sub-heading">Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="kw">ssh</span> <span class="arg">username</span>@<span class="arg">abinitio-server</span>
+            </div>
+            <div class="sub-heading">Environment Setup — AB_AIR_ROOT</div>
+            <div class="cmd-description">Before running any <code style="font-family:monospace;color:var(--accent)">air</code> commands, set the <code style="font-family:monospace;color:var(--accent3)">AB_AIR_ROOT</code> environment variable to tell the system where Ab Initio is installed.</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="comment"># Linux/Unix</span><br>
+              <span class="kw">export</span> <span class="arg">AB_AIR_ROOT</span>=<span class="opt">/path/to/air_root</span><br><br>
+              <span class="comment"># Windows CMD</span><br>
+              <span class="kw">set</span> <span class="arg">AB_AIR_ROOT</span>=<span class="opt">C:\AbInitio\path_to_air_root</span>
+            </div>
+            <div class="sub-heading">EME Web Interface Login</div>
+            <div class="cmd-description">Access the EME web interface via browser at:</div>
+            <div class="example-block">
+              <div><span class="cmd-text">http://eme-server-url:port</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Running graphs via ksh -->
+      <div class="cmd-card" id="linux-ksh">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">Running Graphs via .ksh</span>
+            <span class="cmd-brief">Execute Ab Initio graphs directly from the shell</span>
+          </div>
+          <span class="cmd-badge" style="background:rgba(34,197,94,0.12);color:#4ade80;">LINUX</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Ab Initio graphs can be invoked from the command prompt using their generated <code style="font-family:monospace;color:var(--accent)"><strong>.ksh</strong></code> shell scripts. This is the standard method for batch scheduling. Calling a graph's own <code style="font-family:monospace;color:var(--accent)">.ksh</code> from its end script creates a continuous execution loop.</div>
+            <div class="sub-heading">Examples</div>
+            <div class="example-block">
+              <div class="comment-line"># Run a graph directly</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">./customer_load.ksh</span></div>
+              <br>
+              <div class="comment-line"># Infinite loop: in the graph's end script, call its own .ksh</div>
+              <div><span class="cmd-text">abc.mp  →  end_script calls abc.ksh  →  loops forever</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cron scheduling -->
+      <div class="cmd-card" id="linux-cron">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">Cron Scheduling</span>
+            <span class="cmd-brief">Schedule Ab Initio graph execution with Linux cron</span>
+          </div>
+          <span class="cmd-badge" style="background:rgba(34,197,94,0.12);color:#4ade80;">LINUX</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Use Linux <code style="font-family:monospace;color:var(--accent)">cron</code> to automate scheduled graph execution — for example, running a nightly ETL job that pulls data from branch offices into a central database.</div>
+            <div class="sub-heading">Cron Syntax</div>
+            <div class="syntax-block" style="position:relative">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="comment"># minute  hour  day  month  weekday  command</span><br>
+              <span class="opt">0 0</span> * * * <span class="arg">/path/to/etl_script.ksh</span>
+            </div>
+            <div class="sub-heading">Common Cron Examples</div>
+            <div class="example-block">
+              <div class="comment-line"># Run every midnight (00:00) every day</div>
+              <div><span class="cmd-text">0 0 * * * /ab/scripts/customer_etl.ksh</span></div>
+              <br>
+              <div class="comment-line"># Run every hour</div>
+              <div><span class="cmd-text">0 * * * * /ab/scripts/incremental_load.ksh</span></div>
+              <br>
+              <div class="comment-line"># Run every Monday at 6 AM</div>
+              <div><span class="cmd-text">0 6 * * 1 /ab/scripts/weekly_report.ksh</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monitoring -->
+      <div class="cmd-card" id="linux-monitor">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">Monitoring & Log Tailing</span>
+            <span class="cmd-brief">Watch graph execution logs and system performance in real time</span>
+          </div>
+          <span class="cmd-badge" style="background:rgba(34,197,94,0.12);color:#4ade80;">LINUX</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">Use standard Linux utilities to monitor running graphs and system health. <code style="font-family:monospace;color:var(--accent)">tail -f</code> is especially useful for watching Ab Initio execution logs update in real time.</div>
+            <div class="sub-heading">Commands</div>
+            <div class="example-block">
+              <div class="comment-line"># Follow a log file in real time</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">tail -f /path/to/logfile.log</span></div>
+              <br>
+              <div class="comment-line"># Monitor system CPU/memory usage (interactive)</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">htop</span></div>
+              <br>
+              <div class="comment-line"># Search for errors in a log file</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">grep -i "error" /path/to/logfile.log</span></div>
+              <br>
+              <div class="comment-line"># Count records processed (from log or output)</div>
+              <div><span class="prompt">$ </span><span class="cmd-text">m_cat /data/output/results | wc -l</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════ PARALLELISM SECTION ════════════════ -->
+    <div class="cmd-section" id="sec-parallel" data-category="parallel">
+      <div class="section-heading">
+        <div class="section-icon" style="background:rgba(0,212,255,0.08)">⚡</div>
+        <div>
+          <h2>Partitioning &amp; Parallelism</h2>
+          <div class="section-desc">How Ab Initio divides and processes data in parallel to maximize throughput</div>
+        </div>
+      </div>
+
+      <div class="cmd-card open" id="par-partition">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">Partitioning Strategies</span>
+            <span class="cmd-brief">Methods for splitting data across parallel partitions</span>
+          </div>
+          <span class="cmd-badge badge-mfs">PARTITION</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <div class="cmd-description">When datasets are too large, Ab Initio divides (partitions) them into chunks and processes them in parallel, reducing workload and processing time across the entire ETL workflow.</div>
+            <div class="sub-heading">Partition Types</div>
+            <table class="options-table">
+              <thead><tr><th>Type</th><th>Behavior</th></tr></thead>
+              <tbody>
+                <tr><td class="flag">Round-Robin</td><td class="flag-desc">Distributes an equal amount of data to each partition. Best for eliminating data skewness.</td></tr>
+                <tr><td class="flag">By Range</td><td class="flag-desc">Divides data based on a value range of a specific field. Example: customers where <code style="font-family:monospace">age > 50</code></td></tr>
+                <tr><td class="flag">By Key</td><td class="flag-desc">Divides data based on a key field value. Example: <code style="font-family:monospace">customer_id</code> — all records with the same key go to the same partition</td></tr>
+                <tr><td class="flag">By Percentage</td><td class="flag-desc">Splits data by fixed percentages. Example: 30% to partition 1, 40% to partition 2, 30% to partition 3</td></tr>
+                <tr><td class="flag">By Load Balance</td><td class="flag-desc">Dynamic partitioning — distributes data at runtime based on current load across partitions</td></tr>
+                <tr><td class="flag">By Expression</td><td class="flag-desc">User writes a custom mathematical or logical expression to determine which partition each record goes to</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-card open" id="par-parallel">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap">
+            <span class="cmd-name">Parallelism Types</span>
+            <span class="cmd-brief">The three forms of parallelism in Ab Initio</span>
+          </div>
+          <span class="cmd-badge badge-mfs">PARALLEL</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-body-inner">
+            <table class="options-table">
+              <thead><tr><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="flag">Component Parallelism</td>
+                  <td class="flag-desc">Independent tasks (reading, writing, sorting) execute simultaneously. Analogous to listening to music while writing an email — you don't wait for one to finish before starting the other.</td>
+                </tr>
+                <tr>
+                  <td class="flag">Data Parallelism</td>
+                  <td class="flag-desc">Data is split into chunks and each chunk is processed at the same time. Example: 1000 records split into 4 groups of 250, all processed concurrently.</td>
+                </tr>
+                <tr>
+                  <td class="flag">Pipeline Parallelism</td>
+                  <td class="flag-desc">Different stages in a pipeline don't wait for the previous stage to finish. Example: a Read component feeds records directly to a Transform component as they arrive — no waiting for the full read to complete.</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="note-box">ℹ️ The degree of parallelism is configured via the <code style="font-family:monospace">-p</code> flag in <code style="font-family:monospace">run_graph</code> and set at MFS creation time via <code style="font-family:monospace">build_mfs -n</code>.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- .abinitiorc SECTION -->
+    <div class="cmd-section" id="sec-rc" data-category="config">
+      <div class="section-heading">
+        <div class="section-icon" style="background:rgba(251,113,133,0.1)">&#9881;</div>
+        <div>
+          <h2>.abinitiorc &mdash; Runtime Configuration File</h2>
+          <div class="section-desc">The master configuration file Ab Initio reads at startup to set environment paths, defaults, and runtime behaviour</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;font-size:14px;color:var(--text-dim);line-height:1.7;">
+        The <code style="font-family:monospace;color:var(--accent)">.abinitiorc</code> file is a plain-text configuration file that Ab Initio reads when initialising its environment. Typically located at <code style="font-family:monospace;color:var(--accent3)">~/.abinitiorc</code> (user) or a site-wide path set during installation. Settings here override compiled-in defaults and can be overridden by shell environment variables or command-line flags.
+      </div>
+
+      <div class="cmd-card open" id="rc-overview">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap"><span class="cmd-name">File Format &amp; Precedence</span><span class="cmd-brief">Syntax rules and how settings are resolved</span></div>
+          <span class="cmd-badge" style="background:rgba(251,113,133,0.12);color:#fb7185;">RC FILE</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body"><div class="cmd-body-inner">
+          <div class="cmd-description">Uses a simple <code style="font-family:monospace;color:var(--accent)">key value</code> format &mdash; one setting per line. Lines beginning with <code style="font-family:monospace">#</code> are comments. Values may reference other variables with <code style="font-family:monospace;color:var(--accent3)">$(VAR)</code> syntax.</div>
+          <div class="sub-heading">Precedence Order (highest to lowest)</div>
+          <table class="options-table">
+            <thead><tr><th>Priority</th><th>Source</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td class="flag">1 (highest)</td><td class="flag-desc">Command-line flags</td><td class="flag-desc">e.g. run_graph -p 16 overrides everything</td></tr>
+              <tr><td class="flag">2</td><td class="flag-desc">Shell environment variables</td><td class="flag-desc">export AB_HOME=... in current shell</td></tr>
+              <tr><td class="flag">3</td><td class="flag-desc">User ~/.abinitiorc</td><td class="flag-desc">Per-user overrides in home directory</td></tr>
+              <tr><td class="flag">4</td><td class="flag-desc">Site-wide abinitiorc</td><td class="flag-desc">Set by admin, applies to all users</td></tr>
+              <tr><td class="flag">5 (lowest)</td><td class="flag-desc">Compiled-in defaults</td><td class="flag-desc">Fallback values baked into Ab Initio binaries</td></tr>
+            </tbody>
+          </table>
+          <div class="note-box" style="margin-top:12px">Changes to .abinitiorc take effect only for new sessions. Always start a fresh shell after editing.</div>
+        </div></div>
+      </div>
+
+      <div class="cmd-card" id="rc-paths">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap"><span class="cmd-name">Path &amp; Installation Keys</span><span class="cmd-brief">AB_HOME, AB_AIR_ROOT, MFS_HOME and other path settings</span></div>
+          <span class="cmd-badge" style="background:rgba(251,113,133,0.12);color:#fb7185;">RC FILE</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body"><div class="cmd-body-inner">
+          <table class="options-table">
+            <thead><tr><th>Key</th><th>Description and Example</th></tr></thead>
+            <tbody>
+              <tr><td class="flag">AB_HOME</td><td class="flag-desc">Root installation directory of the Ab Initio Co&gt;Operating System.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AB_HOME /opt/abinitio/co_operating_system</code></td></tr>
+              <tr><td class="flag">AB_AIR_ROOT</td><td class="flag-desc">Path to the AIR root. Required for all air commands.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AB_AIR_ROOT /opt/abinitio/air</code></td></tr>
+              <tr><td class="flag">MFS_HOME</td><td class="flag-desc">Base directory for MFS volumes.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">MFS_HOME /data/mfs</code></td></tr>
+              <tr><td class="flag">AB_DATA_ROOT</td><td class="flag-desc">Root directory for data files used by graphs.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AB_DATA_ROOT /data/abinitio</code></td></tr>
+              <tr><td class="flag">AB_WORK_DIR</td><td class="flag-desc">Scratch directory for temporary files during execution.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AB_WORK_DIR /tmp/ab_work</code></td></tr>
+              <tr><td class="flag">PATH</td><td class="flag-desc">Append Ab Initio bin so commands are available everywhere.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">PATH $(AB_HOME)/bin:$(PATH)</code></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="cmd-card" id="rc-exec">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap"><span class="cmd-name">Execution &amp; Parallelism Keys</span><span class="cmd-brief">DEFAULT_PARALLELISM, AB_MAX_CORE and runtime settings</span></div>
+          <span class="cmd-badge" style="background:rgba(251,113,133,0.12);color:#fb7185;">RC FILE</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body"><div class="cmd-body-inner">
+          <table class="options-table">
+            <thead><tr><th>Key</th><th>Description and Example</th></tr></thead>
+            <tbody>
+              <tr><td class="flag">DEFAULT_PARALLELISM</td><td class="flag-desc">Default degree of parallelism when no -p flag is used.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">DEFAULT_PARALLELISM 8</code></td></tr>
+              <tr><td class="flag">AB_MAX_CORE</td><td class="flag-desc">Maximum memory (bytes) components may use before spilling to disk.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AB_MAX_CORE 104857600</code> (100 MB)</td></tr>
+              <tr><td class="flag">AB_SERIAL</td><td class="flag-desc">Force serial execution globally. 1=serial, 0=parallel.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AB_SERIAL 0</code></td></tr>
+              <tr><td class="flag">QUEUE_SIZE</td><td class="flag-desc">Size of inter-component data buffers during pipelined execution.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">QUEUE_SIZE 16384</code></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="cmd-card" id="rc-air">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap"><span class="cmd-name">AIR &amp; EME Connection Keys</span><span class="cmd-brief">Server URLs, authentication and sandbox defaults</span></div>
+          <span class="cmd-badge" style="background:rgba(251,113,133,0.12);color:#fb7185;">RC FILE</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body"><div class="cmd-body-inner">
+          <table class="options-table">
+            <thead><tr><th>Key</th><th>Description and Example</th></tr></thead>
+            <tbody>
+              <tr><td class="flag">AIR_ROOT</td><td class="flag-desc">URL and port of the AIR server used by air commands.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AIR_ROOT http://air-server.company.com:7777</code></td></tr>
+              <tr><td class="flag">AB_AIR_SANDBOX</td><td class="flag-desc">Default sandbox when none is specified in an air command.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AB_AIR_SANDBOX dev_sandbox</code></td></tr>
+              <tr><td class="flag">EME_URL</td><td class="flag-desc">URL of the Enterprise Meta Environment web server.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">EME_URL http://eme-server.company.com:8080</code></td></tr>
+              <tr><td class="flag">AB_USER</td><td class="flag-desc">Default username for AIR/EME authentication.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AB_USER john.doe</code></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="cmd-card" id="rc-logging">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap"><span class="cmd-name">Logging &amp; Debugging Keys</span><span class="cmd-brief">Log paths, trace verbosity, timing and checkpointing</span></div>
+          <span class="cmd-badge" style="background:rgba(251,113,133,0.12);color:#fb7185;">RC FILE</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body"><div class="cmd-body-inner">
+          <table class="options-table">
+            <thead><tr><th>Key</th><th>Description and Example</th></tr></thead>
+            <tbody>
+              <tr><td class="flag">AB_LOG_DIR</td><td class="flag-desc">Directory where execution log files are written per graph run.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AB_LOG_DIR /var/log/abinitio</code></td></tr>
+              <tr><td class="flag">AB_TRACE</td><td class="flag-desc">Enable verbose tracing globally (1=on, 0=off). Use only for debugging.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AB_TRACE 0</code></td></tr>
+              <tr><td class="flag">AB_TIMING</td><td class="flag-desc">Print component-level timing at end of each run for performance profiling.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AB_TIMING 1</code></td></tr>
+              <tr><td class="flag">AB_CHECKPOINT_DIR</td><td class="flag-desc">Directory for graph checkpoint files used for restart and recovery.<br><code style="font-family:monospace;font-size:11px;color:var(--accent3)">AB_CHECKPOINT_DIR /data/ab_checkpoints</code></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="cmd-card" id="rc-example">
+        <div class="cmd-header" onclick="toggleCard(this)">
+          <div class="cmd-name-wrap"><span class="cmd-name">Complete Example .abinitiorc</span><span class="cmd-brief">A typical production-ready configuration file</span></div>
+          <span class="cmd-badge" style="background:rgba(251,113,133,0.12);color:#fb7185;">RC FILE</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="cmd-body"><div class="cmd-body-inner">
+          <div class="syntax-block" style="position:relative;line-height:2">
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+            <span style="color:var(--text-muted)"># Ab Initio Runtime Configuration</span><br>
+            <span style="color:var(--text-muted)"># --- Installation Paths ---</span><br>
+            <span style="color:#818cf8">AB_HOME</span>               <span style="color:#fcd34d">/opt/abinitio/co_operating_system</span><br>
+            <span style="color:#818cf8">AB_AIR_ROOT</span>           <span style="color:#fcd34d">/opt/abinitio/air</span><br>
+            <span style="color:#818cf8">MFS_HOME</span>              <span style="color:#fcd34d">/data/mfs</span><br>
+            <span style="color:#818cf8">AB_DATA_ROOT</span>          <span style="color:#fcd34d">/data/abinitio</span><br>
+            <span style="color:#818cf8">AB_WORK_DIR</span>           <span style="color:#fcd34d">/tmp/ab_work</span><br>
+            <span style="color:#818cf8">PATH</span>                  <span style="color:#fcd34d">$(AB_HOME)/bin:$(PATH)</span><br>
+            <br>
+            <span style="color:var(--text-muted)"># --- Execution and Parallelism ---</span><br>
+            <span style="color:#818cf8">DEFAULT_PARALLELISM</span>   <span style="color:#6ee7b7">8</span><br>
+            <span style="color:#818cf8">AB_MAX_CORE</span>           <span style="color:#6ee7b7">209715200</span><br>
+            <span style="color:#818cf8">AB_SERIAL</span>             <span style="color:#6ee7b7">0</span><br>
+            <span style="color:#818cf8">QUEUE_SIZE</span>            <span style="color:#6ee7b7">16384</span><br>
+            <br>
+            <span style="color:var(--text-muted)"># --- AIR and EME Connection ---</span><br>
+            <span style="color:#818cf8">AIR_ROOT</span>              <span style="color:#fcd34d">http://air-server.company.com:7777</span><br>
+            <span style="color:#818cf8">AB_AIR_SANDBOX</span>        <span style="color:#fcd34d">dev_sandbox</span><br>
+            <span style="color:#818cf8">EME_URL</span>               <span style="color:#fcd34d">http://eme-server.company.com:8080</span><br>
+            <span style="color:#818cf8">AB_USER</span>               <span style="color:#fcd34d">john.doe</span><br>
+            <br>
+            <span style="color:var(--text-muted)"># --- Logging and Debugging ---</span><br>
+            <span style="color:#818cf8">AB_LOG_DIR</span>            <span style="color:#fcd34d">/var/log/abinitio</span><br>
+            <span style="color:#818cf8">AB_TRACE</span>              <span style="color:#6ee7b7">0</span><br>
+            <span style="color:#818cf8">AB_TIMING</span>             <span style="color:#6ee7b7">1</span><br>
+            <span style="color:#818cf8">AB_CHECKPOINT_DIR</span>     <span style="color:#fcd34d">/data/ab_checkpoints</span>
+          </div>
+          <div class="note-box" style="margin-top:14px">Parameter names here are based on general knowledge and may not match exactly &mdash; verify against your site documentation and correct as needed.</div>
+        </div></div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function toggleCard(header) {
+    const card = header.closest('.cmd-card');
+    card.classList.toggle('open');
+  }
+
+  function scrollTo(sectionId, navItem) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    navItem.classList.add('active');
+    const el = document.getElementById(sectionId);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function filterSection(cat, pill) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+
+    document.querySelectorAll('.cmd-section').forEach(sec => {
+      if (cat === 'all' || sec.dataset.category === cat) {
+        sec.classList.remove('hidden');
+      } else {
+        sec.classList.add('hidden');
+      }
+    });
+  }
+
+  function copyCode(btn) {
+    const block = btn.closest('.syntax-block');
+    const text = block.innerText.replace('copy', '').trim();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'copied!';
+      btn.style.color = 'var(--accent3)';
+      setTimeout(() => { btn.textContent = 'copy'; btn.style.color = ''; }, 1800);
+    });
+  }
+
+  // Sidebar search
+  document.getElementById('sideSearch').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('.cmd-card').forEach(card => {
+      const name = card.querySelector('.cmd-name')?.textContent.toLowerCase() || '';
+      const brief = card.querySelector('.cmd-brief')?.textContent.toLowerCase() || '';
+      card.classList.toggle('hidden', q.length > 0 && !name.includes(q) && !brief.includes(q));
+    });
+  });
+
+  // Highlight active nav on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        document.querySelectorAll('.nav-item').forEach(n => {
+          if (n.dataset.target === id) n.classList.add('active');
+          else n.classList.remove('active');
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.cmd-section').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
